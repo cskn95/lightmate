@@ -1,0 +1,43 @@
+// Tema: uygulamanın bütün renk, yazı, ölçü ve hareket değerleri bu dosyadadır.
+// Farklı bir görünüm denemek için yalnızca buradaki değerleri değiştirin;
+// bileşenlerin hiçbiri kendi rengini ya da süresini sabit olarak taşımaz.
+
+export global Theme {
+    // Zemin katmanları (koyudan açığa)
+    out property <color> sunken: #0a0d0c;
+    out property <color> ground: #0f1211;
+    out property <color> surface: #181d1b;
+    out property <color> line: #27302d;
+
+    // Yazı
+    out property <color> text: #e9f1ee;
+    out property <color> text-muted: #8b9893;
+    out property <color> text-faint: #55615d;
+
+    // Vurgu: GiMATE yeşili ve üstüne yazılan koyu mürekkep
+    out property <color> accent: #34ffbe;
+    out property <color> accent-ink: #03170f;
+
+    // Durum renkleri
+    out property <color> warn: #ffb454;
+    out property <color> danger: #ff5f5f;
+    out property <color> danger-ink: #1c0505;
+
+    // Yazı tipi: Bahnschrift (DIN 1451 tabanlı), Windows ile gelir.
+    out property <string> font: "Bahnschrift";
+    out property <length> size-title: 23px;
+    out property <length> size-section: 15px;
+    out property <length> size-body: 13px;
+    out property <length> size-small: 12px;
+
+    // Ölçüler
+    out property <length> pad: 22px;
+    out property <length> gap: 12px;
+    out property <length> radius: 10px;
+    out property <length> radius-small: 6px;
+    out property <length> control-height: 36px;
+
+    // Hareket
+    out property <duration> quick: 110ms;
+    out property <duration> move: 220ms;
+}

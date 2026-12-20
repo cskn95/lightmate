@@ -1,0 +1,31 @@
+[package]
+name = "a16-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "a16-kontrol"
+path = "src/main.rs"
+
+[features]
+# Geliştirme: `--snapshot <dosya.png>` ile pencerenin görüntüsünü kaydeder.
+devtools = ["dep:png"]
+
+[dependencies]
+a16-core = { path = "../core" }
+a16-hw = { path = "../hw" }
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-software",
+    "software-renderer-path",
+    "raw-window-handle-06",
+] }
+raw-window-handle = "0.6"
+png = { version = "0.17", optional = true }
+
+[build-dependencies]
+slint-build = "1.19"
+winresource = "0.1"

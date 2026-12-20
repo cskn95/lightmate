@@ -1,0 +1,633 @@
+import { Theme } from "theme.slint";
+import { Segmented, LevelSlider, Switch, ActionButton, Swatch } from "widgets.slint";
+import { SignalPath } from "signal-path.slint";
+
+export struct ProcRow {
+    pid: int,
+    name: string,
+    memory: string,
+    checked: bool,
+}
+
+// Açılış denetiminin bir satırı. state: 0 bekliyor, 1 sürüyor, 2 tamam, 3 uyarı, 4 hata.
+export struct Check {
+    label: string,
+    detail: string,
+    state: int,
+}
+
+component CheckRow inherits HorizontalLayout {
+    in property <Check> check;
+    height: 32px;
+    spacing: 12px;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            border-width: check.state == 2 || check.state == 4 ? 0 : 1.5px;
+            border-color: check.state == 1 ? Theme.accent : check.state == 3 ? Theme.warn : Theme.text-faint;
+            background: check.state == 2 ? Theme.accent : check.state == 4 ? Theme.danger : transparent;
+            // Yalnızca süren denetim nabız gibi atar; bittiğinde hareket de biter.
+            opacity: check.state == 1 ? 0.35 + 0.65 * abs(sin(180deg * (animation-tick() / 1.1s))) : 1;
+            animate background, border-color { duration: Theme.quick; }
+            if check.state == 2: Path {
+                width: 16px;
+                height: 16px;
+                viewbox-width: 16;
+                viewbox-height: 16;
+                commands: "M 4.2 8.4 L 7 11 L 11.8 5.4";
+                stroke: Theme.accent-ink;
+                stroke-width: 2px;
+            }
+            if check.state == 3: Rectangle {
+                width: 6px;
+                height: 6px;
+                border-radius: 3px;
+                background: Theme.warn;
+            }
+            if check.state == 4: Path {
+                width: 16px;
+                height: 16px;
+                viewbox-width: 16;
+                viewbox-height: 16;
+                commands: "M 5 5 L 11 11 M 11 5 L 5 11";
+                stroke: Theme.danger-ink;
+                stroke-width: 2px;
+            }
+        }
+    }
+    Text {
+        text: check.label;
+        color: check.state == 0 ? Theme.text-faint : Theme.text;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+        animate color { duration: Theme.quick; }
+    }
+    Text {
+        text: check.detail;
+        font-size: Theme.size-small;
+        color: check.state == 3 ? Theme.warn : check.state == 4 ? Theme.danger : Theme.text-muted;
+        vertical-alignment: center;
+        horizontal-alignment: right;
+    }
+}
+
+component Section inherits VerticalLayout {
+    in property <string> title;
+    in property <string> aside;
+    spacing: Theme.gap;
+    vertical-stretch: 0;
+    HorizontalLayout {
+        height: 22px;
+        Text {
+            text: root.title;
+            font-size: Theme.size-section;
+            font-weight: 600;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.aside;
+            font-size: Theme.size-small;
+            color: Theme.text-muted;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+    }
+    @children
+}
+
+component Note inherits Text {
+    font-size: Theme.size-small;
+    color: Theme.text-muted;
+    wrap: word-wrap;
+}
+
+component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.line;
+}
+
+component Reading inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    spacing: 6px;
+    Text {
+        text: root.label;
+        font-size: Theme.size-small;
+        color: Theme.text-faint;
+        vertical-alignment: center;
+    }
+    Text {
+        text: root.value;
+        font-size: Theme.size-body;
+        color: Theme.text;
+        vertical-alignment: center;
+    }
+}
+
+component CheckMark inherits Rectangle {
+    in property <bool> checked;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: root.checked ? Theme.accent : Theme.text-faint;
+    background: root.checked ? Theme.accent : transparent;
+    animate background, border-color { duration: Theme.quick; }
+    Path {
+        width: 16px;
+        height: 16px;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: "M 4 8.4 L 7 11.2 L 12 5.2";
+        stroke: Theme.accent-ink;
+        stroke-width: 2px;
+        opacity: root.checked ? 1 : 0;
+    }
+}
+
+export component App inherits Window {
+    in property <bool> demo;
+    title: root.demo ? "A16 Pro kontrol (deneme modu)" : "A16 Pro kontrol";
+    preferred-width: 960px;
+    preferred-height: 620px;
+    min-width: 920px;
+    min-height: 600px;
+    background: Theme.ground;
+    default-font-family: Theme.font;
+    default-font-size: Theme.size-body;
+
+    // Başlık şeridi
+    in property <string> power-text;
+    in property <string> temp-text;
+    in property <string> fan-text;
+
+    // Grafik
+    in property <int> gpu-mode: -1;
+    in property <int> gpu-pending: -1;
+    in property <bool> gpu-enabled;
+    in property <string> gpu-note;
+    in property <bool> dgpu-on;
+    in property <string> vram-text;
+    in property <float> vram-ratio;
+    in property <bool> vram-busy;
+
+    // Performans ve şarj
+    in property <int> perf: -1;
+    in property <int> perf-pending: -1;
+    in-out property <bool> fan-max;
+    in property <bool> fan-max-pending;
+    in property <bool> on-battery;
+    in property <int> charge: -1;
+    in property <int> charge-pending: -1;
+    in property <bool> ready;
+
+    // Klavye
+    in property <bool> kb-available;
+    in-out property <bool> kb-lit: true;
+    in-out property <int> kb-effect: 0;
+    in-out property <color> kb-color: Theme.accent;
+    in-out property <string> kb-hex;
+    in-out property <int> kb-brightness: 5;
+    in-out property <int> kb-speed: 5;
+    in-out property <bool> kb-always-on;
+    in property <[color]> kb-presets;
+
+    // Alt satır
+    in property <string> message;
+    in property <bool> message-is-error;
+    in property <bool> needs-admin;
+
+    // Açılış denetimi: 0 sürüyor, 1 bitti (pencere açık), 2 takıldı (hata gösteriliyor)
+    in property <int> startup: 0;
+    in property <[Check]> checks;
+    in property <float> startup-progress;
+    in property <string> startup-error;
+
+    // Onay penceresi: 0 yok, 1 yeniden başlatma, 2 dGPU'yu kapatma, 3 belleği boşaltma
+    in-out property <int> dialog: 0;
+    in property <string> dialog-title;
+    in property <string> dialog-body;
+    in property <string> dialog-confirm;
+    in-out property <[ProcRow]> procs;
+
+    callback pick-gpu(int);
+    callback pick-perf(int);
+    callback pick-charge(int);
+    callback fan-max-toggled(bool);
+    callback kb-changed();
+    callback kb-hex-entered(string);
+    callback kb-always-on-toggled(bool);
+    callback free-vram();
+    callback dialog-confirmed();
+    callback dialog-cancelled();
+    callback toggle-proc(int);
+    callback elevate();
+    callback retry();
+
+    VerticalLayout {
+        padding: Theme.pad;
+        spacing: 18px;
+
+        HorizontalLayout {
+            spacing: 22px;
+            Text {
+                text: "A16 Pro";
+                font-size: Theme.size-title;
+                font-weight: 700;
+                color: Theme.text;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Reading { label: "Güç"; value: root.power-text; }
+            Reading { label: "İşlemci"; value: root.temp-text; }
+            Reading { label: "Fanlar"; value: root.fan-text; }
+        }
+
+        HorizontalLayout {
+            spacing: 18px;
+            vertical-stretch: 1;
+
+            // Sol sütun: grafik
+            Rectangle {
+                width: 392px;
+                background: Theme.surface;
+                border-radius: Theme.radius;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 16px;
+                    Section {
+                        title: "Grafik";
+                        SignalPath { mode: root.gpu-pending >= 0 ? root.gpu-pending : root.gpu-mode; }
+                        Segmented {
+                            options: ["Yalnızca iGPU", "Optimus", "Yalnızca dGPU"];
+                            selected: root.gpu-mode;
+                            pending: root.gpu-pending;
+                            enabled: root.gpu-enabled;
+                            picked(i) => { root.pick-gpu(i); }
+                        }
+                        Note { text: root.gpu-note; min-height: 32px; }
+                    }
+                    Divider { }
+                    Section {
+                        title: "dGPU belleği";
+                        aside: root.vram-text;
+                        Rectangle {
+                            height: 6px;
+                            border-radius: 3px;
+                            background: Theme.sunken;
+                            Rectangle {
+                                x: 0;
+                                width: parent.width * clamp(root.vram-ratio, 0, 1);
+                                border-radius: 3px;
+                                background: root.vram-ratio > 0.85 ? Theme.warn : Theme.accent;
+                                animate width { duration: Theme.move; easing: ease-out; }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.gap;
+                            Note {
+                                text: root.dgpu-on ? "dGPU'da bellek tutan uygulamaları kapatıp belleği geri alır." : "dGPU kapalı.";
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                            ActionButton {
+                                text: root.vram-busy ? "Aranıyor…" : "Belleği boşalt";
+                                enabled: root.dgpu-on && !root.vram-busy && root.gpu-pending < 0;
+                                clicked => { root.free-vram(); }
+                            }
+                        }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+
+            // Sağ sütun: performans, şarj, klavye
+            Rectangle {
+                horizontal-stretch: 1;
+                background: Theme.surface;
+                border-radius: Theme.radius;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 16px;
+                    Section {
+                        title: "Performans";
+                        aside: root.on-battery ? "Performans yalnızca prizde" : "";
+                        Segmented {
+                            options: ["Sessiz", "Dengeli", "Performans"];
+                            selected: root.perf;
+                            pending: root.perf-pending;
+                            enabled: root.ready;
+                            enabled-count: root.on-battery ? 2 : 3;
+                            picked(i) => { root.pick-perf(i); }
+                        }
+                        if root.ready && root.perf < 0 && root.perf-pending < 0: Note {
+                            text: "Seçili profil donanımdan okunamıyor. Bir profil seçtiğinizde burada görünür.";
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.gap;
+                            Switch {
+                                label: "Turbo";
+                                on <=> root.fan-max;
+                                enabled: root.ready && !root.fan-max-pending;
+                                toggled(on) => { root.fan-max-toggled(on); }
+                            }
+                            Note {
+                                text: root.fan-max ? "Fanlar en yüksek hızda. Profil değişmedi." : "Fanları en yüksek hıza sabitler. Profili değiştirmez.";
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+                    Divider { }
+                    Section {
+                        title: "Şarj sınırı";
+                        Segmented {
+                            options: ["%60", "%80", "%100"];
+                            selected: root.charge;
+                            pending: root.charge-pending;
+                            enabled: root.ready;
+                            picked(i) => { root.pick-charge(i); }
+                        }
+                    }
+                    Divider { }
+                    VerticalLayout {
+                        spacing: Theme.gap;
+                        vertical-stretch: 0;
+                        HorizontalLayout {
+                            height: 24px;
+                            Text {
+                                text: "Klavye ışığı";
+                                font-size: Theme.size-section;
+                                font-weight: 600;
+                                color: Theme.text;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            Switch {
+                                label: root.kb-lit ? "Açık" : "Kapalı";
+                                on <=> root.kb-lit;
+                                enabled: root.kb-available;
+                                toggled => { root.kb-changed(); }
+                            }
+                        }
+                        if !root.kb-available: Note {
+                            text: "Klavye denetleyicisi bulunamadı.";
+                        }
+                        Segmented {
+                            options: ["Sabit", "Nabız", "Döngü", "RGB nabız", "Döngü nabız"];
+                            font-size: Theme.size-small;
+                            selected: root.kb-effect;
+                            enabled: root.kb-available && root.kb-lit;
+                            picked(i) => {
+                                root.kb-effect = i;
+                                root.kb-changed();
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            opacity: root.kb-available && root.kb-lit ? 1 : 0.35;
+                            for preset in root.kb-presets: Swatch {
+                                fill: preset;
+                                active: preset == root.kb-color;
+                                picked => {
+                                    if (root.kb-available && root.kb-lit) {
+                                        root.kb-color = preset;
+                                        root.kb-changed();
+                                    }
+                                }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Rectangle {
+                                width: 92px;
+                                height: 26px;
+                                border-radius: Theme.radius-small;
+                                border-width: 1px;
+                                border-color: hex.has-focus ? Theme.accent : Theme.line;
+                                background: Theme.sunken;
+                                Text {
+                                    x: 8px;
+                                    text: "#";
+                                    color: Theme.text-faint;
+                                    vertical-alignment: center;
+                                }
+                                hex := TextInput {
+                                    x: 20px;
+                                    width: parent.width - 26px;
+                                    text <=> root.kb-hex;
+                                    enabled: root.kb-available && root.kb-lit;
+                                    color: Theme.text;
+                                    font-size: Theme.size-body;
+                                    vertical-alignment: center;
+                                    single-line: true;
+                                    selection-background-color: Theme.accent;
+                                    selection-foreground-color: Theme.accent-ink;
+                                    accepted => {
+                                        root.kb-hex-entered(self.text);
+                                        self.clear-focus();
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 20px;
+                            LevelSlider {
+                                label: "Parlaklık";
+                                value <=> root.kb-brightness;
+                                enabled: root.kb-available && root.kb-lit;
+                                changed => { root.kb-changed(); }
+                            }
+                            LevelSlider {
+                                label: "Hız";
+                                value <=> root.kb-speed;
+                                enabled: root.kb-available && root.kb-lit && root.kb-effect != 0;
+                                changed => { root.kb-changed(); }
+                            }
+                        }
+                        Switch {
+                            label: "Klavye kullanılmadığında da açık kalsın";
+                            on <=> root.kb-always-on;
+                            enabled: root.kb-available;
+                            toggled(on) => { root.kb-always-on-toggled(on); }
+                        }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: Theme.control-height;
+            spacing: Theme.gap;
+            Text {
+                text: root.message;
+                font-size: Theme.size-small;
+                color: root.message-is-error ? Theme.danger : Theme.text-muted;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+            if root.needs-admin: ActionButton {
+                text: "Yönetici olarak aç";
+                kind: 1;
+                clicked => { root.elevate(); }
+            }
+        }
+    }
+
+    // Onay penceresi
+    if root.dialog != 0: Rectangle {
+        background: Theme.sunken.with-alpha(0.78);
+        TouchArea { }
+        Rectangle {
+            width: 480px;
+            height: panel.preferred-height;
+            background: Theme.surface;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.line;
+            panel := VerticalLayout {
+                padding: 24px;
+                spacing: 14px;
+                Text {
+                    text: root.dialog-title;
+                    font-size: 18px;
+                    font-weight: 600;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.dialog-body;
+                    font-size: Theme.size-body;
+                    color: Theme.text-muted;
+                    wrap: word-wrap;
+                }
+                if root.procs.length > 0: Rectangle {
+                    background: Theme.sunken;
+                    border-radius: Theme.radius-small;
+                    height: min(root.procs.length, 7) * 30px + 12px;
+                    clip: true;
+                    VerticalLayout {
+                        padding: 6px;
+                        alignment: start;
+                        for row[i] in root.procs: Rectangle {
+                            height: 30px;
+                            border-radius: 4px;
+                            background: row-touch.has-hover ? Theme.surface : transparent;
+                            HorizontalLayout {
+                                padding-left: 8px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                if root.dialog == 3: VerticalLayout {
+                                    alignment: center;
+                                    CheckMark { checked: row.checked; }
+                                }
+                                Text {
+                                    text: row.name;
+                                    color: row.checked ? Theme.text : Theme.text-faint;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                }
+                                Text {
+                                    text: row.memory;
+                                    font-size: Theme.size-small;
+                                    color: Theme.text-muted;
+                                    vertical-alignment: center;
+                                    horizontal-alignment: right;
+                                }
+                            }
+                            row-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.toggle-proc(i); }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: Theme.gap;
+                    ActionButton {
+                        text: "Vazgeç";
+                        clicked => { root.dialog-cancelled(); }
+                    }
+                    ActionButton {
+                        text: root.dialog-confirm;
+                        kind: 2;
+                        clicked => { root.dialog-confirmed(); }
+                    }
+                }
+            }
+        }
+    }
+
+    // Açılış denetimi. Denetimler bitene kadar pencerenin içeriğini örter; böylece ayarlar
+    // yarım (gri) görünmez. Bittiğinde solar ve tıklamaları alttaki pencereye bırakır.
+    Rectangle {
+        background: Theme.ground;
+        opacity: root.startup == 1 ? 0 : 1;
+        visible: self.opacity > 0;
+        animate opacity { duration: Theme.move; easing: ease-out; }
+        TouchArea { }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                alignment: center;
+                VerticalLayout {
+                    width: 400px;
+                    spacing: 0;
+                    Text {
+                        text: "A16 Pro";
+                        font-size: Theme.size-title;
+                        font-weight: 700;
+                        color: Theme.text;
+                    }
+                    Rectangle { height: 6px; }
+                    Text {
+                        text: root.startup == 2 ? "Açılış tamamlanamadı" : "Donanım denetleniyor";
+                        font-size: Theme.size-small;
+                        color: root.startup == 2 ? Theme.danger : Theme.text-muted;
+                    }
+                    Rectangle { height: 18px; }
+                    Rectangle {
+                        height: 2px;
+                        border-radius: 1px;
+                        background: Theme.line;
+                        Rectangle {
+                            x: 0;
+                            width: parent.width * clamp(root.startup-progress, 0, 1);
+                            border-radius: 1px;
+                            background: root.startup == 2 ? Theme.danger : Theme.accent;
+                            animate width { duration: Theme.move; easing: ease-out; }
+                        }
+                    }
+                    Rectangle { height: 14px; }
+                    for check in root.checks: CheckRow { check: check; }
+                    if root.startup == 2: VerticalLayout {
+                        padding-top: 16px;
+                        spacing: 16px;
+                        Note { text: root.startup-error; color: Theme.text; }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: Theme.gap;
+                            ActionButton {
+                                text: "Yeniden dene";
+                                kind: root.needs-admin ? 0 : 1;
+                                clicked => { root.retry(); }
+                            }
+                            if root.needs-admin: ActionButton {
+                                text: "Yönetici olarak aç";
+                                kind: 1;
+                                clicked => { root.elevate(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,58 @@
+// A16 Pro Kontrol - firmware ACPI-WMI schema (device ACPI\PNP0C14\DCK).
+// ASCII only: the WMI compiler reads this buffer as ASCII.
+// Source of every id and type: kesif/wmi-sinif-dokumu.txt (dump of the vendor classes).
+// Only the methods this program calls are declared.
+#pragma namespace("\\\\.\\root\\WMI")
+
+[WMI, Dynamic, Provider("WmiProv"), Locale("MS\\0x409"),
+ Description("Gigabyte WMI Get method"),
+ guid("{ABBC0F6F-8EA1-11d1-00A0-C90629100000}")]
+class GB_WMIACPI_Get
+{
+    [key, read] string InstanceName;
+    [read] boolean Active;
+
+    [WmiMethodId(100), Implemented, read, write] void GetChargePolicy([out] uint16 Data);
+    [WmiMethodId(101), Implemented, read, write] void GetChargeStop([out] uint16 Data);
+    [WmiMethodId(103), Implemented, read, write] void GetStepFanStatus([out] uint16 Data);
+    [WmiMethodId(106), Implemented, read, write] void GetFixedFanStatus([out] uint16 Data);
+    [WmiMethodId(113), Implemented, read, write] void GetAutoFanStatus([out] uint8 Data);
+    [WmiMethodId(161), Implemented, read, write] void getSecondDisplay([out] uint8 Data);
+    [WmiMethodId(162), Implemented, read, write] void getPdChargeInStatus([out] uint8 Data);
+    [WmiMethodId(225), Implemented, read, write] void getCpuTemp([out] uint16 Data);
+    [WmiMethodId(228), Implemented, read, write] void getRpm1([out] uint16 Data);
+    [WmiMethodId(229), Implemented, read, write] void getRpm2([out] uint16 Data);
+    [WmiMethodId(230), Implemented, read, write] void GetPEG2orSG2([out] uint8 Data);
+    [WmiMethodId(235), Implemented, read, write] void getAiPowerCtlCapability([out] uint8 Data);
+};
+
+[WMI, Dynamic, Provider("WmiProv"), Locale("MS\\0x409"),
+ Description("Gigabyte WMI Set method"),
+ guid("{ABBC0F75-8EA1-11d1-00A0-C90629100000}")]
+class GB_WMIACPI_Set
+{
+    [key, read] string InstanceName;
+    [read] boolean Active;
+
+    [WmiMethodId(71), Implemented, read, write] void SetGPUFanDuty([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(81), Implemented, read, write] void SetNvPowerConfig([in] uint8 Data);
+    [WmiMethodId(87), Implemented, read, write] void SetNvThermalTarget([in] uint8 Data);
+    [WmiMethodId(100), Implemented, read, write] void SetChargePolicy([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(101), Implemented, read, write] void SetChargeStop([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(103), Implemented, read, write] void SetStepFanStatus([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(106), Implemented, read, write] void SetFixedFanStatus([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(107), Implemented, read, write] void SetFixedFanSpeed([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(113), Implemented, read, write] void SetAutoFanStatus([in] uint8 Data, [out] uint8 DataOut);
+    [WmiMethodId(230), Implemented, read, write] void SetPEG2orSG2([in] uint8 Data);
+    [WmiMethodId(237), Implemented, read, write] void SetFanModeNotify([in] uint8 Data);
+};
+
+[WMI, Dynamic, Provider("WmiProv"), Locale("MS\\0x409"),
+ Description("Class containing event generated ULong data"),
+ guid("{ABBC0F72-8EA1-11d1-00A0-C90629100000}")]
+class GB_WMIACPI_Event : WMIEvent
+{
+    [key, read] string InstanceName;
+    [read] boolean Active;
+    [WmiDataId(1), read] uint8 Data[4];
+};

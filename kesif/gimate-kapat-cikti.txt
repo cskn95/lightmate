@@ -1,0 +1,11 @@
+﻿gimate-kapat 2026-12-13 13:46:50 geri al: False
+servis Gbt.GpuPowerGear.Service : Stopped / Disabled
+servis GprocSrvc : Stopped / Disabled
+görev AI : Disabled
+görev aivisual : Disabled
+görev GimateServiceHelper : Disabled
+başlangıç kaydı GCCOSD : onay baytı 03 (03 = kapalı, 02/06 = açık)
+başlangıç kaydı GbtPgOSD : onay baytı 03 (03 = kapalı, 02/06 = açık)
+uygulama başlangıç görevi : 0 (2 = açık)
+çalışan GiMATE süreci : yok
+tamam

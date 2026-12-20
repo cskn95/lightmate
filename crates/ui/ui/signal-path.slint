@@ -1,0 +1,92 @@
+import { Theme } from "theme.slint";
+
+component Node inherits Rectangle {
+    in property <string> name;
+    in property <string> state;
+    in property <bool> lit;
+
+    width: 132px;
+    height: 54px;
+    border-radius: Theme.radius-small;
+    border-width: 1px;
+    border-color: root.lit ? Theme.accent : Theme.line;
+    background: root.lit ? Theme.accent.with-alpha(0.09) : Theme.sunken;
+    animate border-color, background { duration: Theme.move; }
+
+    VerticalLayout {
+        alignment: center;
+        padding-left: 14px;
+        spacing: 3px;
+        Text {
+            text: root.name;
+            font-size: Theme.size-section;
+            font-weight: 600;
+            color: root.lit ? Theme.text : Theme.text-muted;
+            animate color { duration: Theme.move; }
+        }
+        Text {
+            text: root.state;
+            font-size: Theme.size-small;
+            color: root.lit ? Theme.accent : Theme.text-faint;
+            animate color { duration: Theme.move; }
+        }
+    }
+}
+
+component Wire inherits Rectangle {
+    in property <bool> lit;
+    background: root.lit ? Theme.accent : Theme.line;
+    animate background { duration: Theme.move; }
+}
+
+// Ekranın hangi GPU'ya bağlı olduğunu gösteren şema.
+// `mode`: 0 yalnızca iGPU, 1 Optimus, 2 yalnızca dGPU, -1 bilinmiyor.
+export component SignalPath {
+    in property <int> mode: -1;
+
+    private property <length> node-w: 132px;
+    private property <length> node-h: 54px;
+    private property <length> row-gap: 28px;
+    private property <length> low: root.node-h + root.row-gap;
+    private property <length> mid-y: (root.low + root.node-h) / 2;
+    private property <length> mid: root.node-w + (root.width - 2 * root.node-w) / 2;
+    private property <bool> via-igpu: root.mode == 0 || root.mode == 1;
+    private property <bool> via-dgpu: root.mode == 2;
+
+    height: root.low + root.node-h;
+
+    // iGPU -> ekran
+    Wire { x: root.node-w; y: root.node-h / 2 - 1px; width: root.mid - root.node-w + 2px; height: 2px; lit: root.via-igpu; }
+    Wire { x: root.mid; y: root.node-h / 2 - 1px; width: 2px; height: root.mid-y - root.node-h / 2 + 1px; lit: root.via-igpu; }
+    // dGPU -> ekran
+    Wire { x: root.node-w; y: root.low + root.node-h / 2 - 1px; width: root.mid - root.node-w + 2px; height: 2px; lit: root.via-dgpu; }
+    Wire { x: root.mid; y: root.mid-y - 1px; width: 2px; height: root.low + root.node-h / 2 - root.mid-y + 2px; lit: root.via-dgpu; }
+    // ortak çıkış
+    Wire { x: root.mid; y: root.mid-y - 1px; width: root.width - root.node-w - root.mid; height: 2px; lit: root.mode >= 0; }
+    // Optimus: dGPU'nun çizdiği kare iGPU üzerinden geçer
+    Wire { x: root.node-w / 2 - 1px; y: root.node-h; width: 2px; height: root.row-gap; lit: root.mode == 1; }
+
+    Node {
+        x: 0;
+        y: 0;
+        name: "iGPU";
+        state: root.via-igpu ? "ekranı sürüyor" : root.mode == 2 ? "beklemede" : "";
+        lit: root.via-igpu;
+    }
+
+    Node {
+        x: 0;
+        y: root.low;
+        name: "dGPU";
+        state: root.mode == 0 ? "kapalı" : root.mode == 1 ? "gerektiğinde çalışır" : root.mode == 2 ? "ekranı sürüyor" : "";
+        lit: root.mode >= 1;
+    }
+
+    Node {
+        x: root.width - self.width;
+        y: root.mid-y - self.height / 2;
+        name: "Ekran";
+        state: root.mode == 2 ? "dGPU'ya bağlı" : root.mode >= 0 ? "iGPU'ya bağlı" : "";
+        lit: root.mode >= 0;
+    }
+}

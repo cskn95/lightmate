@@ -1,0 +1,16 @@
+﻿once: 
+--- status
+G├╝├º kayna─ƒ─▒      : priz
+GPU modu         : Optimus
+  MUX            : dinamik
+  dGPU g├╢r├╝n├╝yor : evet
+  dGPU g├╝├º kont. : var (a├º─▒l─▒┼ƒ ayar─▒yla)
+  Harici ekran   : evet
+┼₧arj limiti      : %100 (politika 0, durdurma 100)
+Performans modu  : Performans
+  Fan durumlar─▒  : auto 1, step 0, fixed 0
+CPU s─▒cakl─▒─ƒ─▒    : 48 ┬░C
+Fan devirleri    : 2173 / 2307 RPM
+cikis kodu: 0
+sonra: GB_WMIACPI_Event, GB_WMIACPI_Get, GB_WMIACPI_Set
+ornekler: ACPI\PNP0C14\DCK_0

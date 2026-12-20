@@ -1,0 +1,19 @@
+﻿gorev durduruldu: AI
+gorev durduruldu: aivisual
+gorev durduruldu: GimateServiceHelper
+servis durduruldu: Gbt.GpuPowerGear.Service
+servis durduruldu: GprocSrvc
+surec sonlandirildi: GiMATE_ai.exe (3680)
+surec sonlandirildi: AudioCaptureService.exe (25560)
+surec sonlandirildi: OSDwindow.exe (18608)
+surec sonlandirildi: GiMATE_llm.exe (2028)
+surec sonlandirildi: Gbt.GpuPowerGear.Proxy.exe (16152)
+surec sonlandirildi: GCC.exe (23596)
+--- kalanlar
+surec: yok
+servis: Gbt.GpuPowerGear.Service = Stopped, baslangic = Automatic
+servis: GprocSrvc = Stopped, baslangic = Automatic
+gorev: AI = Ready
+gorev: aivisual = Ready
+gorev: GimateServiceHelper = Ready
+uygulama acildi: pid 27340

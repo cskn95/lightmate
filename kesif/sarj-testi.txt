@@ -1,0 +1,54 @@
+### status  
+Güç kaynağı      : pil
+GPU modu         : Optimus
+  MUX            : dinamik
+  dGPU görünüyor : evet
+  dGPU güç kont. : var (açılış ayarıyla)
+  Harici ekran   : hayır
+Şarj limiti      : %100 (politika 0, durdurma 100)
+Performans modu  : Sessiz ya da Dengeli (firmware'den ayırt edilemiyor)
+  Fan durumları  : auto 0, step 0, fixed 0
+CPU sıcaklığı    : 64 °C
+Fan devirleri    : 2068 / 2127 RPM
+### charge 60  
+şarj limiti %60 yazıldı
+### status  
+Güç kaynağı      : pil
+GPU modu         : Optimus
+  MUX            : dinamik
+  dGPU görünüyor : evet
+  dGPU güç kont. : var (açılış ayarıyla)
+  Harici ekran   : hayır
+Şarj limiti      : %60 (politika 4, durdurma 60)
+Performans modu  : Sessiz ya da Dengeli (firmware'den ayırt edilemiyor)
+  Fan durumları  : auto 0, step 0, fixed 0
+CPU sıcaklığı    : 64 °C
+Fan devirleri    : 2054 / 2127 RPM
+### charge 100  
+şarj limiti %100 yazıldı
+### status  
+Güç kaynağı      : pil
+GPU modu         : Optimus
+  MUX            : dinamik
+  dGPU görünüyor : evet
+  dGPU güç kont. : var (açılış ayarıyla)
+  Harici ekran   : hayır
+Şarj limiti      : %100 (politika 0, durdurma 100)
+Performans modu  : Sessiz ya da Dengeli (firmware'den ayırt edilemiyor)
+  Fan durumları  : auto 0, step 0, fixed 0
+CPU sıcaklığı    : 64 °C
+Fan devirleri    : 2054 / 2127 RPM
+### charge 80  
+şarj limiti %80 yazıldı
+### status  
+Güç kaynağı      : pil
+GPU modu         : Optimus
+  MUX            : dinamik
+  dGPU görünüyor : evet
+  dGPU güç kont. : var (açılış ayarıyla)
+  Harici ekran   : hayır
+Şarj limiti      : %80 (politika 4, durdurma 80)
+Performans modu  : Sessiz ya da Dengeli (firmware'den ayırt edilemiyor)
+  Fan durumları  : auto 0, step 0, fixed 0
+CPU sıcaklığı    : 65 °C
+Fan devirleri    : 2054 / 2112 RPM

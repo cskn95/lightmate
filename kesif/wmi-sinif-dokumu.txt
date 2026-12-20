@@ -1,0 +1,126 @@
+GiMATE kuruluyken (2026-12-13) root\WMI altindaki firmware siniflarinin dokumu: [WmiMethodId] Metot(parametreler),
+ardindan Get, Set ve Event siniflarinin niteleyicileri. crates/hw/src/firmware.mof bu dokumden yazildi.
+
+=== GB_WMIACPI_Get ===
+[68] GetFan4Duty(out UInt8 Data)
+[69] GetFan3Duty(out UInt8 Data)
+[70] GetCPUFanDuty(out UInt8 Data)
+[71] GetGPUFanDuty(out UInt8 Data)
+[77] GetPfmBridge(out UInt8 Data)
+[80] GetPEGorSG(out UInt8 Data)
+[81] GetNvPowerConfig(out UInt8 Data)
+[89] GetLightBar(in UInt8 Index; out UInt8 Blue; out UInt8 Green; out UInt8 Level; out UInt8 Red; out UInt8 Status)
+[96] GetDeepFan(out UInt8 Speed0; out UInt8 Speed1; out UInt8 Speed2; out UInt8 Speed3; out UInt8 Speed4; out UInt8 Temperature0; out UInt8 Temperature1; out UInt8 Temperature2; out UInt8 Temperature3; out UInt8 Temperature4)
+[97] GetBatteryHealth(out UInt8 Data)
+[98] GetFanHealth(out UInt8 Data)
+[99] GetPowerOnTime(out UInt8 Day; out UInt8 Hour; out UInt8 Minute; out UInt8 Month; out UInt8 Year)
+[100] GetChargePolicy(out UInt16 Data)
+[101] GetChargeStop(out UInt16 Data)
+[103] GetStepFanStatus(out UInt16 Data)
+[104] GetFanIndexValue(in UInt8 Index; out UInt8 Temperture; out UInt8 Value)
+[106] GetFixedFanStatus(out UInt16 Data)
+[107] GetFixedFanSpeed(out UInt16 Data)
+[112] GetFanAdjustStatus(out UInt8 Data)
+[113] GetAutoFanStatus(out UInt8 Data)
+[125] GetFanSpeed(out UInt8 Data)
+[135] getPwrLightDisplay(out UInt8 Data)
+[136] getBatteryLightDisplay(out UInt8 Data)
+[141] GetBatteryNCM(out UInt16 Data)
+[161] getSecondDisplay(out UInt8 Data)
+[162] getPdChargeInStatus(out UInt8 Data)
+[163] getPostAnimate(out UInt8 Data)
+[198] getHddLightDisplay(out UInt8 Data)
+[201] getFnKeyLockStatus(out UInt8 Data)
+[202] getTouchPadStatus(out UInt8 Data)
+[203] getWinKeyLockStatus(out UInt8 Data)
+[217] getPs2KbAutoMode(out UInt8 Data)
+[225] getCpuTemp(out UInt16 Data)
+[226] getGpuTemp1(out UInt16 Data)
+[227] getGpuTemp2(out UInt16 Data)
+[228] getRpm1(out UInt16 Data)
+[229] getRpm2(out UInt16 Data)
+[230] GetPEG2orSG2(out UInt8 Data)
+[232] getRpm3(out UInt16 Data)
+[233] getRpm4(out UInt16 Data)
+[234] getKBSetting(out UInt8 Data)
+[235] getAiPowerCtlCapability(out UInt8 Data)
+[239] GetLid1Status(out UInt8 Data)
+[241] GetKeyboardMatrix(out UInt8 Data)
+[246] GetKeyBoardBackLight(out UInt8 Data)
+=== GB_WMIACPI_Set ===
+[65] SetFan4IndexValue(in UInt8 Index; in UInt8 Temperture; in UInt8 Value)
+[66] SetFan3IndexValue(in UInt8 Index; in UInt8 Temperture; in UInt8 Value)
+[67] SetFan2IndexValue(in UInt8 Index; in UInt8 Temperture; in UInt8 Value)
+[69] SetFixedFan4Duty(in UInt8 Data; out UInt8 DataOut)
+[70] SetFixedFan3Duty(in UInt8 Data; out UInt8 DataOut)
+[71] SetGPUFanDuty(in UInt8 Data; out UInt8 DataOut)
+[73] SetMaxCharge(in UInt8 Data)
+[74] SetPfmParameter1(in UInt32 Data)
+[75] SetPfmParameter2(in UInt32 Data)
+[76] SetPfmParameter3(in UInt32 Data)
+[77] SetPfmBridge(in UInt8 Data)
+[78] SetUsbHubReset(in UInt8 Data)
+[80] SetPEGorSG(in UInt8 Data)
+[81] SetNvPowerConfig(in UInt8 Data)
+[87] SetNvThermalTarget(in UInt8 Data)
+[89] SetLightBar(in UInt8 Blue; in UInt8 Green; in UInt8 Index; in UInt8 Level; in UInt8 Red; in UInt8 Status)
+[96] SetDeepFan(in UInt8 Speed0; in UInt8 Speed1; in UInt8 Speed2; in UInt8 Speed3; in UInt8 Speed4; in UInt8 Temperature0; in UInt8 Temperature1; in UInt8 Temperature2; in UInt8 Temperature3; in UInt8 Temperature4)
+[99] SavePowerOnTime(in UInt8 Day; in UInt8 Hour; in UInt8 Minute; in UInt8 Month; in UInt8 Year)
+[100] SetChargePolicy(in UInt8 Data; out UInt8 DataOut)
+[101] SetChargeStop(in UInt8 Data; out UInt8 DataOut)
+[102] SetCurrentFanStep(in UInt8 Data; out UInt8 DataOut)
+[103] SetStepFanStatus(in UInt8 Data; out UInt8 DataOut)
+[104] SetFanIndexValue(in UInt8 Index; in UInt8 Temperture; in UInt8 Value)
+[106] SetFixedFanStatus(in UInt8 Data; out UInt8 DataOut)
+[107] SetFixedFanSpeed(in UInt8 Data; out UInt8 DataOut)
+[112] SetFanAdjustStatus(in UInt8 Data; out UInt8 DataOut)
+[113] SetAutoFanStatus(in UInt8 Data; out UInt8 DataOut)
+[128] SetChargeMode(in UInt8 Data; out UInt8 DataOut)
+[130] SaveFirstDate(in UInt8 Day; in UInt8 Hour; in UInt8 Minute; in UInt8 Month; in UInt8 Year)
+[131] SetRGBLed(in UInt8 Area; in UInt8 Blue; in UInt8 Brightness; in UInt8 Green; in UInt8 Mode; in UInt8 Red)
+[135] SetPwrLightDisplay(in UInt8 Data)
+[136] SetBatteryLightDisplay(in UInt8 Data)
+[137] SetSystemPowerLoad(in UInt8 Data)
+[141] SetBatteryNCM(in UInt16 Data)
+[163] SetPostAnimate(in UInt8 Data)
+[198] SetHddLightDisplay(in UInt8 Data)
+[201] SetFnKeyLockStatus(in UInt8 Data)
+[202] SetTouchPadStatus(in UInt8 Data)
+[203] SetWinKeyLockStatus(in UInt8 Data)
+[217] SetPs2KbAutoMode(in UInt8 Data)
+[230] SetPEG2orSG2(in UInt8 Data)
+[237] SetFanModeNotify(in UInt8 Data)
+[241] SetApuParameter3(in UInt32 Data)
+[242] SetApuParameter2(in UInt32 Data)
+[243] SetApuParameter1(in UInt32 Data)
+[244] SetApuParameter4(in UInt32 Data)
+[245] NotifyHDMIStatus(in UInt8 Data; out UInt8 DataOut)
+[246] SetKeyBoardBackLight(in UInt8 Data; out UInt8 DataOut)
+[248] SendSsdTemperature(in UInt8 Data)
+Name        Value
+----        -----
+Description Gigabyte WMI Get method
+dynamic     True
+guid        {ABBC0F6F-8EA1-11d1-00A0-C90629100000}
+Locale      MS\0x409
+provider    WmiProv
+WMI         True
+
+Name        Value
+----        -----
+Description Gigabyte WMI Set method
+dynamic     True
+guid        {ABBC0F75-8EA1-11d1-00A0-C90629100000}
+Locale      MS\0x409
+provider    WmiProv
+WMI         True
+
+Name                                              Value
+----                                              -----
+abstract                                           True
+Description Class containing event generated ULong data
+dynamic                                            True
+guid             {ABBC0F72-8EA1-11d1-00A0-C90629100000}
+Locale                                         MS\0x409
+provider                                        WmiProv
+WMI                                                True

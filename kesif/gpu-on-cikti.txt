@@ -1,0 +1,16 @@
+güç komutu gönderildi
+sürücünün hazır olması bekleniyor
+aygıtlar taranıyor
+doğrulanıyor
+dGPU şimdi açık
+Güç kaynağı      : pil
+GPU modu         : Optimus
+  MUX            : dinamik
+  dGPU görünüyor : evet
+  dGPU güç kont. : var (açılış ayarıyla)
+  Harici ekran   : hayır
+Şarj limiti      : %80 (politika 4, durdurma 80)
+Performans modu  : Sessiz ya da Dengeli (firmware'den ayırt edilemiyor)
+  Fan durumları  : auto 0, step 0, fixed 0
+CPU sıcaklığı    : 53 °C
+Fan devirleri    : 0 / 0 RPM

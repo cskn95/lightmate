@@ -1,0 +1,15 @@
+güç komutu gönderildi
+aygıtlar taranıyor
+doğrulanıyor
+dGPU şimdi kapalı
+Güç kaynağı      : pil
+GPU modu         : yalnızca iGPU
+  MUX            : dinamik
+  dGPU görünüyor : hayır
+  dGPU güç kont. : var (açılış ayarıyla)
+  Harici ekran   : hayır
+Şarj limiti      : %80 (politika 4, durdurma 80)
+Performans modu  : Sessiz ya da Dengeli (firmware'den ayırt edilemiyor)
+  Fan durumları  : auto 0, step 0, fixed 0
+CPU sıcaklığı    : 55 °C
+Fan devirleri    : 0 / 0 RPM

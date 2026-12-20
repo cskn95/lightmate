@@ -1,0 +1,11 @@
+/target
+
+# Derlenmiş ikililer depoya girmez; sürümler GitHub Releases ile dağıtılır.
+/bin/
+
+# Üreticiye ait ham dosyalar (firmware tabloları, GiMATE'in güç tablosu): yerelde durur.
+/kesif/acpi/
+/kesif/cpu-guc-tablosu-GA6DVH.xml
+
+# kur.ps1 her çalıştığında yeniden yazar; makine ve kullanıcı adını içerir.
+/kesif/kur-cikti.txt

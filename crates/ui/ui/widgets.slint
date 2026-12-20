@@ -1,0 +1,265 @@
+import { Theme } from "theme.slint";
+
+// Seçenekler arasında kayan bir başlıkla tek seçim.
+// `pending` 0 ya da büyükse başlık oraya gider ve işlem bitene kadar nabız atar.
+export component Segmented {
+    in property <[string]> options;
+    in property <int> selected: -1;
+    in property <int> pending: -1;
+    in property <bool> enabled: true;
+    // Bu dizinden sonraki seçenekler tıklanamaz (ör. pilde Performans).
+    in property <int> enabled-count: 99;
+    in property <length> font-size: Theme.size-body;
+    callback picked(int);
+
+    private property <int> shown: root.pending >= 0 ? root.pending : root.selected;
+    private property <length> cell: root.width / max(1, root.options.length);
+
+    height: Theme.control-height;
+    opacity: root.enabled ? 1 : 0.4;
+
+    Rectangle {
+        background: Theme.sunken;
+        border-radius: root.height / 2;
+        border-width: 1px;
+        border-color: Theme.line;
+    }
+
+    Rectangle {
+        x: max(0, root.shown) * root.cell + 3px;
+        y: 3px;
+        width: root.cell - 6px;
+        height: root.height - 6px;
+        border-radius: self.height / 2;
+        background: Theme.accent;
+        opacity: root.shown < 0 ? 0 : root.pending >= 0 ? 0.55 + 0.25 * sin(animation-tick() / 1.2s * 360deg) : 1;
+        animate x { duration: Theme.move; easing: ease-out; }
+    }
+
+    HorizontalLayout {
+        for label[i] in root.options: TouchArea {
+            horizontal-stretch: 1;
+            min-width: 0;
+            preferred-width: 0;
+            enabled: root.enabled && root.pending < 0 && i < root.enabled-count;
+            mouse-cursor: self.enabled ? pointer : default;
+            clicked => {
+                if (i != root.selected) {
+                    root.picked(i);
+                }
+            }
+            Text {
+                text: label;
+                font-size: root.font-size;
+                font-weight: i == root.shown ? 600 : 400;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                color: i == root.shown ? Theme.accent-ink : i >= root.enabled-count ? Theme.text-faint : parent.has-hover ? Theme.text : Theme.text-muted;
+                animate color { duration: Theme.quick; }
+            }
+        }
+    }
+}
+
+// 0..maximum arası tam sayı seviye seçici.
+export component LevelSlider {
+    in property <string> label;
+    in-out property <int> value;
+    in property <int> maximum: 10;
+    in property <bool> enabled: true;
+    callback changed(int);
+
+    private property <float> ratio: root.value / root.maximum;
+    private property <length> knob: 16px;
+
+    height: 46px;
+    opacity: root.enabled ? 1 : 0.35;
+
+    Text {
+        x: 0;
+        y: 0;
+        text: root.label;
+        font-size: Theme.size-small;
+        color: Theme.text-muted;
+    }
+
+    Text {
+        x: parent.width - self.width;
+        y: 0;
+        text: root.value;
+        font-size: Theme.size-small;
+        color: Theme.text;
+    }
+
+    track := Rectangle {
+        x: root.knob / 2;
+        y: 31px;
+        width: parent.width - root.knob;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.line;
+
+        Rectangle {
+            x: 0;
+            width: parent.width * root.ratio;
+            border-radius: 2px;
+            background: Theme.accent;
+            animate width { duration: Theme.quick; easing: ease-out; }
+        }
+    }
+
+    Rectangle {
+        x: track.x + track.width * root.ratio - root.knob / 2;
+        y: track.y + track.height / 2 - root.knob / 2;
+        width: root.knob;
+        height: root.knob;
+        border-radius: root.knob / 2;
+        background: touch.pressed || touch.has-hover ? Theme.text : Theme.accent;
+        animate x { duration: Theme.quick; easing: ease-out; }
+        animate background { duration: Theme.quick; }
+    }
+
+    touch := TouchArea {
+        y: 18px;
+        height: 28px;
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        function pick() {
+            root.set-level(round(clamp((self.mouse-x - track.x) / track.width, 0, 1) * root.maximum));
+        }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                self.pick();
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                self.pick();
+            }
+        }
+    }
+
+    function set-level(level: int) {
+        if (level != root.value) {
+            root.value = level;
+            root.changed(level);
+        }
+    }
+}
+
+export component Switch {
+    in property <string> label;
+    in-out property <bool> on;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    height: 24px;
+    horizontal-stretch: 0;
+    opacity: root.enabled ? 1 : 0.4;
+
+    HorizontalLayout {
+        spacing: 10px;
+        Rectangle {
+            width: 38px;
+            height: 22px;
+            y: 1px;
+            border-radius: 11px;
+            background: root.on ? Theme.accent : Theme.line;
+            animate background { duration: Theme.move; }
+            Rectangle {
+                x: root.on ? parent.width - 19px : 3px;
+                y: 3px;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: root.on ? Theme.accent-ink : Theme.text-muted;
+                animate x { duration: Theme.move; easing: ease-out; }
+            }
+        }
+        Text {
+            text: root.label;
+            font-size: Theme.size-body;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            root.on = !root.on;
+            root.toggled(root.on);
+        }
+    }
+}
+
+// `kind`: 0 ikincil, 1 birincil (vurgu), 2 geri alınamaz işlem.
+export component ActionButton {
+    in property <string> text;
+    in property <int> kind: 0;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: Theme.control-height;
+    min-width: label.preferred-width + 32px;
+    opacity: root.enabled ? 1 : 0.4;
+
+    Rectangle {
+        border-radius: root.height / 2;
+        border-width: root.kind == 0 ? 1px : 0;
+        border-color: touch.has-hover ? Theme.text-muted : Theme.line;
+        background: root.kind == 1 ? Theme.accent : root.kind == 2 ? Theme.danger : touch.pressed ? Theme.line : transparent;
+        opacity: root.kind != 0 && touch.pressed ? 0.8 : 1;
+        animate border-color, opacity { duration: Theme.quick; }
+    }
+
+    label := Text {
+        text: root.text;
+        font-size: Theme.size-body;
+        font-weight: root.kind == 0 ? 400 : 600;
+        color: root.kind == 1 ? Theme.accent-ink : root.kind == 2 ? Theme.danger-ink : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component Swatch {
+    in property <color> fill;
+    in property <bool> active;
+    callback picked();
+
+    width: 26px;
+    height: 26px;
+
+    Rectangle {
+        border-radius: 13px;
+        border-width: 2px;
+        border-color: root.active ? Theme.text : transparent;
+        animate border-color { duration: Theme.quick; }
+    }
+
+    Rectangle {
+        x: 4px;
+        y: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: root.fill;
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.picked();
+        }
+    }
+}
